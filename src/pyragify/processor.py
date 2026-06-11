@@ -771,17 +771,26 @@ class RepoContentProcessor:
             }
         """
 
+        import os
         logger.info(f"Processing repository: {self.repo_path}")
-        total_files = sum(1 for _ in self.repo_path.rglob("*"))
         file_count = 0
 
-        for file_path in self.repo_path.rglob("*"):
-            file_count += 1
-            logger.info(f"Processing file {file_count}/{total_files}: {file_path}")
-            if self.should_skip(file_path):
-                continue
-
-            if file_path.is_file():
+        for root, dirs, files in os.walk(self.repo_path, topdown=True):
+            root_path = Path(root)
+            # Prune dirs in-place — os.walk neće traversirati isključene direktorije
+            dirs[:] = [
+                d for d in dirs
+                if d not in self.skip_dirs
+                and not self.ignore_patterns.match_file(
+                    str((root_path / d).relative_to(self.repo_path)) + "/"
+                )
+            ]
+            for fname in files:
+                file_path = root_path / fname
+                file_count += 1
+                logger.info(f"Processing file {file_count}: {file_path}")
+                if self.should_skip(file_path):
+                    continue
                 self.process_file(file_path)
 
         save_json(self.metadata, self.output_dir / "metadata.json", "Metadata")

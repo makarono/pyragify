@@ -1,10 +1,32 @@
-repo_path: /home/user/project/pyragify/
-output_dir: ./output
+repo_path: .
+output_dir: ./pyragify_chunks
 max_words: 200000
 max_file_size: 10485760  # 10 MB
+
 skip_patterns:
- - ".git"
- - "uv.lock"
- - ".gitignore"
-skip_dirs: []
+  - ".git"
+  - ".gitignore"
+  - ".venv"
+  - "uv.lock"
+  - "*.pyc"
+  - "__pycache__"
+  - "*.egg-info"
+  - ".env"
+  - "env.example"
+  - "*.lock"
+  - "*.log"
+  - "requirements.txt"
+
+skip_dirs:
+  - ".git"
+  - "__pycache__"
+  - "node_modules"
+  - ".venv"
+  - "venv"
+  - "site-packages"
+  - "_bmad"
+  - "_bmad-output"
+  - ".superpowers"
+  - ".claude"
+
 verbose: false
